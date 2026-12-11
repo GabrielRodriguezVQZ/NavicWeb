@@ -576,7 +576,49 @@ nav {
 /* Remove old overlay */
 .product-overlay { display: none; }
 
+/* ── INDICADOR "DESLIZA" (solo celular/táctil) ── */
+.swipe-hint {
+  display: none;
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.swipe-hint.hidden { opacity: 0; }
+
+.swipe-hint-arrow {
+  font-size: 1.1rem;
+  line-height: 1;
+  animation: swipeNudge 1.4s ease-in-out infinite;
+}
+.swipe-hint-left  { --nudge: -4px; }
+.swipe-hint-right { --nudge: 4px; }
+
+@keyframes swipeNudge {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(var(--nudge)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-hint-arrow { animation: none; }
+}
+
 @media (hover: none) {
+  .swipe-hint { display: flex; }
   .card-arrow { display: none; }
   .quick-add-btn { display: none; }
   .product-dots { opacity: 1; }

@@ -453,6 +453,12 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
 
 
+// ── INDICADOR "DESLIZA" (solo se ve en celular, ver CSS) ──
+// Desaparece de todas las tarjetas apenas el usuario desliza una foto
+function dismissSwipeHints() {
+  document.querySelectorAll('.swipe-hint').forEach(h => h.classList.add('hidden'));
+}
+
 // ── PRODUCT CARD: ARROWS + QUICK ADD ──
 document.querySelectorAll('.product-card').forEach(card => {
   const imagesData = card.dataset.images;
@@ -493,6 +499,15 @@ document.querySelectorAll('.product-card').forEach(card => {
     });
     imgContainer.appendChild(dotsContainer);
 
+    // Indicador de deslizar
+    const swipeHint = document.createElement('div');
+    swipeHint.className = 'swipe-hint';
+    swipeHint.setAttribute('aria-hidden', 'true');
+    swipeHint.innerHTML = '<span class="swipe-hint-arrow swipe-hint-left">&#8249;</span>' +
+                          '<span class="swipe-hint-text">Desliza</span>' +
+                          '<span class="swipe-hint-arrow swipe-hint-right">&#8250;</span>';
+    imgContainer.appendChild(swipeHint);
+
     let currentIdx = 0;
 
     function goToImage(idx) {
@@ -530,6 +545,7 @@ document.querySelectorAll('.product-card').forEach(card => {
       touchEndX = e.changedTouches[0].screenX;
       const diff = touchStartX - touchEndX;
       if (Math.abs(diff) > swipeThreshold) {
+        dismissSwipeHints();
         if (diff > 0) {
           goToImage((currentIdx + 1) % images.length);
         } else {
