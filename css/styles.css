@@ -1041,9 +1041,23 @@ footer {
   transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   max-width: 480px;
   margin: 0 auto;
+  max-height: 90vh;
+  max-height: 90dvh; /* en celulares la barra del navegador no lo tapa */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .product-modal.open { transform: translateY(0); }
+
+.modal-group-title {
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brown-dark);
+  margin: 0.4rem 0 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--sand-dark);
+}
 
 .modal-header {
   display: flex;
@@ -1139,6 +1153,9 @@ footer {
   transition: background 0.2s;
   margin-top: 0.5rem;
 }
+
+/* el botón queda visible aunque el modal (combo) haga scroll en pantallas pequeñas */
+.modal-add-btn { position: sticky; bottom: 0; }
 
 .modal-add-btn:hover:not(:disabled) { background: var(--terracotta); }
 .modal-add-btn:disabled { opacity: 0.4; cursor: not-allowed; }

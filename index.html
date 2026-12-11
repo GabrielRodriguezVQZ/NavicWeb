@@ -90,6 +90,28 @@
     <p class="modal-label">Color</p>
     <div class="color-options" id="modalColors"></div>
   </div>
+  <!-- Selección de combo (Polo + Bermuda) -->
+  <div id="modalCombo" style="display:none;">
+    <p class="modal-group-title">Polo</p>
+    <div class="modal-section">
+      <p class="modal-label">Talla</p>
+      <div class="size-options" id="comboPoloSizes"></div>
+    </div>
+    <div class="modal-section">
+      <p class="modal-label">Color</p>
+      <div class="color-options" id="comboPoloColors"></div>
+    </div>
+    <p class="modal-group-title">Bermuda</p>
+    <div class="modal-section">
+      <p class="modal-label">Talla</p>
+      <div class="size-options" id="comboBermudaSizes"></div>
+    </div>
+    <div class="modal-section">
+      <p class="modal-label">Color</p>
+      <div class="color-options" id="comboBermudaColors"></div>
+    </div>
+  </div>
+
   <button class="modal-add-btn" id="modalAddBtn" disabled>
     Agregar al carrito
   </button>
@@ -359,6 +381,36 @@
           </div>
         </div>
         <div class="product-price">$75.000</div>
+      </div>
+      <button class="add-to-cart-btn mobile-add-btn">+ Agregar al carrito</button>
+    </article>
+
+    <!-- Combo Polo + Bermuda (el cliente elige talla y color de cada prenda) -->
+    <article class="product-card fade-up" data-category="sets" data-type="combo"
+      data-name="Combo Polo + Bermuda"
+      data-price="$120.000"
+      data-combo='{"polo":{"sizes":["S","M","L","XL"],"colors":[{"name":"Blanco","hex":"#F3F3F5"},{"name":"Vinotinto","hex":"#5E1622"},{"name":"Negro","hex":"#161618"},{"name":"Azul oscuro","hex":"#1C2E5A"},{"name":"Beige","hex":"#B8A68E"}]},"bermuda":{"sizes":["30","32","34","36"],"colors":[{"name":"Gris","hex":"#4C4F52"},{"name":"Hueso","hex":"#EBE7DC"},{"name":"Verde Oliva","hex":"#9D9D86"}]}}'
+      data-images='["img/combopolobermuda/azul-blanco.jpeg", "img/combopolobermuda/beige-verde.jpeg" , "img/combopolobermuda/blanco-gris.jpeg" , "img/combopolobermuda/negro-blanco.jpeg" , "img/combopolobermuda/negro-verde.png"  , "img/combopolobermuda/vino-blanco.png" , "img/combopolobermuda/vino-verde.jpeg"]'>
+      <div class="product-image">
+        <img src="img/combopolobermuda/azul-blanco.jpeg" alt="Combo Polo + Bermuda NAVIC" loading="lazy">
+        <span class="product-badge badge-new">Combo</span>
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-name">Combo Polo + Bermuda</div>
+          <div class="product-subtitle">Armalo a tu gusto</div>
+          <div class="product-colors">
+            <span class="color-dot" style="background:#F3F3F5;border-color:#ccc;" title="Blanco"></span>
+            <span class="color-dot" style="background:#5E1622;" title="Vinotinto"></span>
+            <span class="color-dot" style="background:#161618;" title="Negro"></span>
+            <span class="color-dot" style="background:#1C2E5A;" title="Azul oscuro"></span>
+            <span class="color-dot" style="background:#B8A68E;" title="Beige"></span>
+            <span class="color-dot" style="background:#4C4F52;" title="Gris"></span>
+            <span class="color-dot" style="background:#EBE7DC;border-color:#ccc;" title="Hueso"></span>
+            <span class="color-dot" style="background:#9D9D86;" title="Verde Oliva"></span>
+          </div>
+        </div>
+        <div class="product-price">$120.000</div>
       </div>
       <button class="add-to-cart-btn mobile-add-btn">+ Agregar al carrito</button>
     </article>

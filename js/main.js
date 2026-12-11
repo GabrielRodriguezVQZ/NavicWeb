@@ -98,7 +98,7 @@ function renderCart() {
     div.innerHTML = `
       <div class="cart-item-info">
         <div class="cart-item-name">${item.name}</div>
-        <div class="cart-item-meta">Talla: ${item.size} · Color: ${item.color}</div>
+        <div class="cart-item-meta">${item.detail ? item.detail.join('<br>') : `Talla: ${item.size} · Color: ${item.color}`}</div>
         <div class="cart-item-price">${item.price}</div>
       </div>
       <div class="cart-item-controls">
@@ -137,7 +137,11 @@ document.getElementById('cartWhatsapp').addEventListener('click', () => {
   if (cart.length === 0) return;
   let msg = 'Hola NAVIC! 🦐 Quiero hacer el siguiente pedido:\n\n';
   cart.forEach(item => {
-    msg += `• ${item.name}\n  Talla: ${item.size} | Color: ${item.color} | Cantidad: ${item.qty}\n\n`;
+    if (item.detail) {
+      msg += `• ${item.name}\n  ${item.detail.join('\n  ')}\n  Cantidad: ${item.qty}\n\n`;
+    } else {
+      msg += `• ${item.name}\n  Talla: ${item.size} | Color: ${item.color} | Cantidad: ${item.qty}\n\n`;
+    }
   });
   msg += 'Por favor confirmarme disponibilidad y precio de envío. ¡Gracias!';
   window.open(`https://wa.me/573147789579?text=${encodeURIComponent(msg)}`, '_blank');
@@ -157,7 +161,99 @@ let selectedColor = null;
 let currentProduct = null;
 let currentCardEl = null;
 
+// Combo (Polo + Bermuda)
+const modalCombo = document.getElementById('modalCombo');
+const modalDefaultSections = modal.querySelectorAll(':scope > .modal-section');
+let comboMode = false;
+let comboSel = { poloSize: null, poloColor: null, bermudaSize: null, bermudaColor: null };
+
+function comboReady() {
+  return Object.values(comboSel).every(Boolean);
+}
+
+function isLightHex(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.85;
+}
+
+function fillComboPart(part, cfg) {
+  const Part = part.charAt(0).toUpperCase() + part.slice(1);
+  const sizesEl  = document.getElementById(`combo${Part}Sizes`);
+  const colorsEl = document.getElementById(`combo${Part}Colors`);
+  sizesEl.innerHTML = '';
+  colorsEl.innerHTML = '';
+
+  cfg.sizes.forEach(size => {
+    const btn = document.createElement('button');
+    btn.className = 'size-btn';
+    btn.textContent = size;
+    btn.addEventListener('click', () => {
+      sizesEl.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      comboSel[part + 'Size'] = size;
+      checkModalReady();
+    });
+    sizesEl.appendChild(btn);
+  });
+
+  cfg.colors.forEach(color => {
+    const btn = document.createElement('button');
+    btn.className = 'color-btn';
+    btn.title = color.name;
+    btn.style.background = color.hex;
+    if (isLightHex(color.hex)) btn.style.border = '2px solid #ccc';
+    btn.addEventListener('click', () => {
+      colorsEl.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      comboSel[part + 'Color'] = color.name;
+      checkModalReady();
+    });
+    colorsEl.appendChild(btn);
+  });
+}
+
+function openComboModal(card) {
+  const data = JSON.parse(card.dataset.combo);
+  currentProduct = { name: card.dataset.name, price: card.dataset.price };
+  currentCardEl  = card;
+  comboMode = true;
+  comboSel = { poloSize: null, poloColor: null, bermudaSize: null, bermudaColor: null };
+
+  modalName.textContent  = currentProduct.name;
+  modalPrice.textContent = currentProduct.price;
+
+  modalDefaultSections.forEach(sec => sec.style.display = 'none');
+  modalCombo.style.display = '';
+  fillComboPart('polo', data.polo);
+  fillComboPart('bermuda', data.bermuda);
+
+  modalAddBtn.disabled = true;
+  modal.classList.add('open');
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+// Abre el modal correcto según el tipo de tarjeta
+function openProductFromCard(card) {
+  if (card.dataset.type === 'combo') {
+    openComboModal(card);
+    return;
+  }
+  const isJeans = card.dataset.type === 'jeans';
+  const product = {
+    name:   card.dataset.name,
+    price:  card.dataset.price,
+    sizes:  card.dataset.sizes.split(','),
+    colors: JSON.parse(card.dataset.colors)
+  };
+  openModal(product, isJeans, card);
+}
+
 function openModal(product, isJeans, cardEl) {
+  comboMode = false;
+  modalCombo.style.display = 'none';
+  modalDefaultSections.forEach(sec => sec.style.display = '');
   currentProduct = product;
   currentCardEl = cardEl;
   selectedSize   = null;
@@ -228,19 +324,33 @@ function closeModal() {
 }
 
 function checkModalReady() {
-  modalAddBtn.disabled = !(selectedSize && selectedColor);
+  modalAddBtn.disabled = comboMode ? !comboReady() : !(selectedSize && selectedColor);
 }
 
 modalClose.addEventListener('click', closeModal);
 document.getElementById('modalOverlay').addEventListener('click', closeModal);
 
 modalAddBtn.addEventListener('click', () => {
-  if (!selectedSize || !selectedColor) return;
+  let size, color, detail = null;
+
+  if (comboMode) {
+    if (!comboReady()) return;
+    size   = `Polo ${comboSel.poloSize} / Bermuda ${comboSel.bermudaSize}`;
+    color  = `Polo ${comboSel.poloColor} / Bermuda ${comboSel.bermudaColor}`;
+    detail = [
+      `Polo: talla ${comboSel.poloSize} · ${comboSel.poloColor}`,
+      `Bermuda: talla ${comboSel.bermudaSize} · ${comboSel.bermudaColor}`
+    ];
+  } else {
+    if (!selectedSize || !selectedColor) return;
+    size  = selectedSize;
+    color = selectedColor;
+  }
 
   const existing = cart.find(i =>
     i.name === currentProduct.name &&
-    i.size === selectedSize &&
-    i.color === selectedColor
+    i.size === size &&
+    i.color === color
   );
 
   if (existing) {
@@ -249,8 +359,9 @@ modalAddBtn.addEventListener('click', () => {
     cart.push({
       name:  currentProduct.name,
       price: currentProduct.price,
-      size:  selectedSize,
-      color: selectedColor,
+      size,
+      color,
+      detail,
       qty:   1
     });
   }
@@ -269,14 +380,7 @@ document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const card = btn.closest('.product-card');
-    const isJeans = card.dataset.type === 'jeans';
-    const product = {
-      name:   card.dataset.name,
-      price:  card.dataset.price,
-      sizes:  card.dataset.sizes.split(','),
-      colors: JSON.parse(card.dataset.colors)
-    };
-    openModal(product, isJeans, card);
+    openProductFromCard(card);
   });
 });
 
@@ -441,14 +545,7 @@ document.querySelectorAll('.product-card').forEach(card => {
   quickAdd.textContent = '+ Agregar al carrito';
   quickAdd.addEventListener('click', (e) => {
     e.stopPropagation();
-    const isJeans = card.dataset.type === 'jeans';
-    const product = {
-      name:   card.dataset.name,
-      price:  card.dataset.price,
-      sizes:  card.dataset.sizes.split(','),
-      colors: JSON.parse(card.dataset.colors)
-    };
-    openModal(product, isJeans, card);
+    openProductFromCard(card);
   });
   imgContainer.appendChild(quickAdd);
 });
@@ -472,4 +569,3 @@ document.querySelectorAll('.faq-btn').forEach(btn => {
     }
   });
 });
-
